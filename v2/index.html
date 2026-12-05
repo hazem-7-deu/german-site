@@ -842,7 +842,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(6,10,1
       var sec = secs[i], hit = 0;
       var items = sec.querySelectorAll('.s');
       for(var j=0;j<items.length;j++){
-        var match = !q || items[j]._k.indexOf(q) !== -1;
+        var match = !q || (items[j]._k||(items[j]._k=normAr((items[j].textContent||"").toLowerCase()))).indexOf(q) !== -1;
         items[j].hidden = !match;
         if(match) hit++;
       }
