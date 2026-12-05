@@ -157,7 +157,6 @@ html body #lesson .gx-bar.gx-st-bar,html body #lesson .gx-bar.v2-cvbar{backgroun
 #lesson .msg.v2-cur .bubble{border-color:rgba(255,180,84,.55);box-shadow:0 0 28px -6px rgba(255,180,84,.55),inset 0 1px 0 rgba(255,255,255,.08);transition:box-shadow .3s,border-color .3s}
 
 #v2mp.story .pp{display:none}
-html body #gx2-bar:not(.v2live){display:none!important}
 
 /* final: two identical circular voice buttons, tiny gender glyph, no text/numbers */
 html body #lesson .gx-bar.gx-st-bar,html body #lesson .gx-bar.v2-cvbar{justify-content:center;gap:22px}
@@ -1430,7 +1429,7 @@ try{(function(){
   var show=!cardOn&&act&&(playing||held)&&!!document.querySelector('.gx-btn.on,.v2-cvb.on,.gx-st.on');
   if(show!==mp.classList.contains('on')){mp.classList.toggle('on',show);document.documentElement.classList.toggle('v2-mp',show)}
   mp.classList.toggle('story',!!document.querySelector('.gx-st.on'));
-  if(gb){if(cardOn&&playing&&window.__gx2&&act===window.__gx2.au)gb.classList.add('v2live');if(!cardOn)gb.classList.remove('v2live')}
+  
   if(show){var s=sentence();if(s&&s!==lastKey){lastKey=s;tx.textContent=s;bars=mkBars(s)}
    pp.textContent=playing?'\u275A\u275A':'\u25B6';spb.textContent=speeds[si]+'\u00D7';draw(p)}
   requestAnimationFrame(loop)}
@@ -1464,9 +1463,7 @@ try{(function(){
  function fixAll(){fixSt2();
   document.querySelectorAll('.gx-st').forEach(function(b){var tk=b.getAttribute('data-take');if(tk&&!AD[tk]&&AD[tk.replace(/-[mf]$/,'')])b.setAttribute('data-take',tk.replace(/-[mf]$/,''));var g=b.dataset.g||((b.dataset.take||b.dataset.clip||'').slice(-1));var lb=b.querySelector('.gx-lb');
    var t=g==='f'?'\u2640':'\u2642';if(!lb){lb=document.createElement('span');lb.className='gx-lb';b.appendChild(lb)}if(lb.textContent!==t)lb.textContent=t;b.setAttribute('aria-label',t==='\u2642'?'\u0627\u0633\u0645\u0639 \u0628\u0635\u0648\u062A \u0648\u0644\u062F':'\u0627\u0633\u0645\u0639 \u0628\u0635\u0648\u062A \u0628\u0646\u062A');b.removeAttribute('title')});
-  document.querySelectorAll('details.card[id^="c"]').forEach(function(card){if(!/^c\d+$/.test(card.id))return;var bar=card.querySelector('.gx-bar');if(!bar||bar.dataset.v2)return;
-   bar.dataset.v2='1';bar.classList.add('v2-cvbar');var meta=bar.querySelector('.gx-meta'),lbl=bar.querySelector('.gx-lbl');if(lbl)lbl.textContent='\u0627\u0633\u0645\u0639 \u0627\u0644\u062D\u0648\u0627\u0631 \u0643\u0627\u0645\u0644';
-   bar.insertBefore(mkBtn(card,'m','\u2642'),bar.firstChild);bar.insertBefore(mkBtn(card,'f','\u2640'),bar.children[1])})}
+}
 
  /* st2 male version: text must match the male take (Omar / Student) */
  function fixSt2(){var g=document.querySelector('#st2 .gx-stg[data-g="m"]');if(!g||g.dataset.v2)return;g.dataset.v2='1';
