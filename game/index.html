@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#9fd3f2"><title>لعبة الشارع</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#9fd3f2;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:8px 18px;border-radius:999px;background:rgba(20,24,40,.62);color:#ffd84a;font:700 22px/1 system-ui,sans-serif;direction:ltr;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);pointer-events:none}
+#stick{position:fixed;left:calc(22px + env(safe-area-inset-left));bottom:calc(26px + env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.55);touch-action:none;display:flex;align-items:center;justify-content:center}
+#knob{width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.8);box-shadow:0 4px 14px rgba(0,0,0,.3);pointer-events:none}
+#jump{position:fixed;right:calc(26px + env(safe-area-inset-right));bottom:calc(40px + env(safe-area-inset-bottom));width:96px;height:96px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(255,120,60,.8);color:#fff;font:700 18px system-ui,sans-serif;touch-action:none;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+#jump.on{background:rgba(255,160,90,.95);transform:scale(.94)}
+.ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(15,25,45,.72);padding:20px;box-sizing:border-box}
+.card{max-width:420px;width:100%;background:#fff;border-radius:22px;padding:24px 22px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4);color:#1c2433}
+.card h1{margin:0 0 10px;font-size:28px}.card p{margin:8px 0;font-size:17px;line-height:1.7}
+.card ul{list-style:none;padding:0;margin:12px 0;text-align:right;font-size:17px;line-height:1.9}
+.btn{margin-top:14px;border:0;border-radius:14px;background:#ff7a3c;color:#fff;font:700 20px system-ui,sans-serif;padding:14px 38px;cursor:pointer;width:100%}
+#win{display:none}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="hud"></div>
+<div id="stick"><div id="knob"></div></div>
+<button id="jump" type="button">قفز</button>
+<div id="intro" class="ov"><div class="card">
+<h1>🪙 لعبة الشارع</h1>
+<p>اجمع كل العملات الذهبية في الشارع عشان تكسب.</p>
+<ul>
+<li>🕹️ <b>العصا</b> على الشمال: للحركة</li>
+<li>⬆️ <b>زر قفز</b> على اليمين: عشان تقفز فوق الصناديق</li>
+<li>👆 اسحب بإصبعك على الشاشة: لتدوير الكاميرا</li>
+<li>🪙 فيه عملات فوق الصناديق، اقفز واطلع عليها</li>
+</ul>
+<button id="start" class="btn" type="button">ابدأ</button>
+</div></div>
+<div id="win" class="ov"><div class="card">
+<h1>🎉 مبروك!</h1>
+<p>جمعت كل العملات في <b id="wintime">0</b> ثانية.</p>
+<button id="again" class="btn" type="button">العب تاني</button>
+</div></div>
+<script src="game.js"></script>
+</body></html>
