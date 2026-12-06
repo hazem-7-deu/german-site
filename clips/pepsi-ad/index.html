@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0d10">
+<title>pepsi ad</title>
+<style>
+  html,body{margin:0;height:100%;background:#0d0d10;}
+  body{display:flex;align-items:center;justify-content:center;min-height:100svh;
+       padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+       box-sizing:border-box;}
+  .wrap{position:relative;width:100%;max-width:100vw;}
+  video{display:block;width:100%;height:auto;max-height:100svh;background:#000;outline:none;border-radius:10px;}
+  #tap{position:absolute;inset:0;margin:auto;width:76px;height:76px;border:0;border-radius:50%;
+       background:rgba(0,0,0,.55);color:#fff;font-size:30px;line-height:76px;text-align:center;
+       padding:0 0 4px 6px;cursor:pointer;backdrop-filter:blur(2px);}
+  #tap[hidden]{display:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <video id="v" src="pepsi-ad.mp4" poster="poster.jpg"
+         controls playsinline webkit-playsinline preload="auto" autoplay></video>
+  <button id="tap" hidden aria-label="play">&#9654;</button>
+</div>
+<script>
+(function(){
+  var v=document.getElementById('v'), b=document.getElementById('tap');
+  v.muted=false; v.volume=1;
+  function show(){ b.hidden=false; }
+  function tryPlay(){
+    var p=v.play();
+    if(p&&p.catch){ p.catch(show); }
+  }
+  v.addEventListener('playing',function(){ b.hidden=true; });
+  v.addEventListener('pause',function(){ if(!v.ended) show(); });
+  b.addEventListener('click',function(){ v.muted=false; v.volume=1; b.hidden=true; tryPlay(); });
+  document.addEventListener('click',function(e){ if(e.target!==b && v.paused){ v.muted=false; tryPlay(); } });
+  tryPlay();
+})();
+</script>
+</body>
+</html>
