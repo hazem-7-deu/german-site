@@ -1257,6 +1257,7 @@ Y();})();
 
 
 
+
 <!-- gx-dlv:start -->
 <style id="gx-dlv-css">.gx-dlv{display:flex;flex-wrap:wrap;gap:6px;padding:1px 2px 11px;direction:rtl}
 .gx-dlv .gx-vrow{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%}
@@ -1555,6 +1556,20 @@ li.s.gx-dlv-on .gx-btns{display:none}
   document.addEventListener("touchstart", onPress, { capture: true, passive: true });
   document.addEventListener("input", ensureKeys, true);
   document.addEventListener("keydown", ensureKeys, true);
+
+  /* When a new service worker takes over, reload once so the visitor ends up
+     looking at the new page, without a manual hard refresh. */
+  if (navigator.serviceWorker && navigator.serviceWorker.addEventListener) {
+    var hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (!hadController) return;
+      try {
+        if (sessionStorage.getItem("gx-sw-reloaded")) return;
+        sessionStorage.setItem("gx-sw-reloaded", "1");
+      } catch (e) { return; }
+      location.reload();
+    });
+  }
 
   var raf = 0;
   function queue() {
