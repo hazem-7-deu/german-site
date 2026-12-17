@@ -1258,43 +1258,69 @@ Y();})();
 
 
 
+
+
+
 <!-- gx-dlv:start -->
 <style id="gx-dlv-css">.gx-dlv{display:flex;flex-wrap:wrap;gap:6px;padding:1px 2px 11px;direction:rtl}
 .gx-dlv .gx-vrow{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%}
+.gx-dlv .gx-transport{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:1 1 100%}
 .gx-dlv .gx-btn{display:inline-flex;align-items:center;gap:5px;width:auto;height:auto;min-height:0;border-radius:999px;padding:4px 11px;font:inherit;font-size:11.5px;font-weight:700;line-height:1.5;background:var(--card);color:var(--copper);border:1px solid var(--line);cursor:pointer;transition:background .15s,color .15s,border-color .15s}
 .gx-dlv .gx-btn .gx-ic{display:block;font-size:9px;opacity:.85}
 .gx-dlv .gx-btn .gx-lb{display:block;white-space:nowrap}
 .gx-dlv .gx-btn.on,.gx-dlv .gx-btn.now{background:var(--copper);border-color:var(--copper);color:#0B0F16}
 .gx-dlv .gx-btn[disabled]{opacity:.34;cursor:default}
-.gx-dlv .gx-dlv-all{flex:1 1 100%;justify-content:center;gap:6px;background:transparent;border:1px dashed var(--line);color:var(--ink-2)}
-.gx-dlv .gx-dlv-all .gx-ic{font-size:8px;letter-spacing:-1px}
-.gx-dlv .gx-dlv-all.run{background:var(--copper-soft);border-style:solid;border-color:var(--copper);color:var(--copper)}
+.gx-dlv .gx-tb-play{flex:1 1 auto;justify-content:center;background:transparent;border:1px dashed var(--line);color:var(--ink-2)}
+.gx-dlv .gx-tb-play .gx-ic{font-size:8px;letter-spacing:-1px}
+.gx-dlv .gx-tb-play.run{background:var(--copper-soft);border-style:solid;border-color:var(--copper);color:var(--copper)}
+.gx-dlv .gx-tb-pause,.gx-dlv .gx-tb-stop,.gx-dlv .gx-tb-back{width:30px;height:30px;justify-content:center;padding:0;flex:0 0 auto}
+.gx-dlv .gx-tb-pause .gx-ic,.gx-dlv .gx-tb-stop .gx-ic{font-size:11px}
+.gx-dlv .gx-tb-back .gx-ic{font-size:13px}
+.gx-dlv .gx-tb-pause.active{border-color:var(--copper);color:var(--copper);background:var(--copper-soft)}
 .gx-dlv-hint{margin:10px 2px 12px;padding:0 6px;font-size:12.5px;line-height:1.75;color:var(--ink-2)}
 li.s.gx-dlv-on .gx-btns{display:none}
-@media(min-width:760px){.gx-dlv .gx-btn{font-size:12px;padding:4px 12px}.gx-dlv .gx-dlv-all{flex:0 1 auto;min-width:190px}}</style>
-<script id="gx-dlv-js">/* Six voices per sentence.
+@media(min-width:760px){.gx-dlv .gx-btn{font-size:12px;padding:4px 12px}.gx-dlv .gx-tb-play{flex:0 1 auto;min-width:200px}.gx-dlv .gx-tb-pause,.gx-dlv .gx-tb-stop,.gx-dlv .gx-tb-back{width:32px;height:32px}}</style>
+<script id="gx-dlv-js">/* Several voices per sentence, plus one player that walks them all.
    راجل ١ and ست ١ are the site's own recordings (Charon, Leda), untouched.
-   راجل ٢ / راجل ٣ / ست ٢ / ست ٣ are four more speakers.
    Also stamps the row key the site's search reads (it is missing on every
    rendered row, which made runSearch throw). */
 (function () {
   if (window.__gxDlv) return;
   window.__gxDlv = 1;
-  try { document.documentElement.setAttribute("data-gxdlv", "6v2"); } catch (e) {}
+  try { document.documentElement.setAttribute("data-gxdlv", "8v1"); } catch (e) {}
 
   var VOICES = [
-    { k: "m", label: "راجل ١", tip: "صوت راجل — شارون" },
-    { k: "m2", label: "راجل ٢", tip: "صوت راجل تاني — فينرير، بيحس بنرفزة" },
-    { k: "m3", label: "راجل ٣", tip: "صوت راجل تالت — ألنيلام، بيتكلم على مهله" },
-    { k: "f", label: "ست ١", tip: "صوت ست — ليدا" },
-    { k: "f2", label: "ست ٢", tip: "صوت ست تانية — أويدي، بتتكلم بسرعة" },
-    { k: "f3", label: "ست ٣", tip: "صوت ست تالتة — فينديمياتريكس، بتتكلم على مهلها" }
+    { k: "m", label: "راجل ١", name: "شارون", ch: "" },
+    { k: "m2", label: "راجل ٢", name: "باك", ch: "نرفزة" },
+    { k: "m3", label: "راجل ٣", name: "سادالتاجر", ch: "على مهله" },
+    { k: "m4", label: "راجل ٤", name: "", ch: "" },
+    { k: "f", label: "ست ١", name: "ليدا", ch: "" },
+    { k: "f2", label: "ست ٢", name: "أويدي", ch: "بسرعة" },
+    { k: "f3", label: "ست ٣", name: "أوتونوي", ch: "على مهلها" },
+    { k: "f4", label: "ست ٤", name: "", ch: "" }
   ];
-  var NEW_KEYS = ["m2", "m3", "f2", "f3"];
+  var GAP = 2000;
 
   var map = {};
   try { map = JSON.parse((document.getElementById("audiodata") || {}).textContent || "{}"); } catch (e) { map = {}; }
   function has(k) { return Object.prototype.hasOwnProperty.call(map, k); }
+
+  function present() {
+    var out = [];
+    for (var i = 0; i < VOICES.length; i++) {
+      var v = VOICES[i], any = false;
+      if (v.k === "m" || v.k === "f") any = true;
+      else {
+        for (var k in map) {
+          if (!Object.prototype.hasOwnProperty.call(map, k)) continue;
+          if (k.slice(-(v.k.length + 1)) === "-" + v.k) { any = true; break; }
+        }
+      }
+      if (any) out.push(v);
+    }
+    return out;
+  }
+  var LIVE = present();
 
   /* ---- search fix: the site's search reads row._k, never stamped on rendered rows ---- */
   var AR_D = /[\u064B-\u0652\u0670\u0640]/g;
@@ -1311,25 +1337,53 @@ li.s.gx-dlv-on .gx-btns{display:none}
     }
   }
 
+  function queueFor(row) {
+    var out = [];
+    for (var i = 0; i < LIVE.length; i++) {
+      var k = row + "-" + LIVE[i].k;
+      if (has(k)) out.push(k);
+    }
+    return out;
+  }
+
   function pillsOf(li) { return li.querySelectorAll(".gx-voice-b"); }
 
   function sync(li) {
-    var row = li.id, pills = pillsOf(li), i, b, ok, k;
+    var row = li.id, pills = pillsOf(li), i, b, k, ok;
     for (i = 0; i < pills.length; i++) {
       b = pills[i];
       k = row + "-" + b.getAttribute("data-voice");
       ok = has(k);
       b.disabled = !ok;
-      if (ok) b.setAttribute("data-clip", k);
-      else b.removeAttribute("data-clip");
-      b.title = ok ? b.getAttribute("data-tip") : "التسجيل ده لسه مش جاهز";
+      if (ok) b.setAttribute("data-clip", k); else b.removeAttribute("data-clip");
+      b.title = ok ? (b.getAttribute("data-tip") || "") : "التسجيل ده لسه مش جاهز";
     }
-    var all = li.querySelector(".gx-dlv-all");
-    if (all) {
-      var n = queueFor(row).length;
-      all.disabled = n < 2;
-      all.title = "اسمع الست أصوات ورا بعض، بفاصل ثانيتين";
+    var q = queueFor(row).length;
+    var play = li.querySelector(".gx-tb-play"), back = li.querySelector(".gx-tb-back");
+    if (play) { play.disabled = q < 1; play.title = "اسمع كل الأصوات ورا بعض، بفاصل ثانيتين"; }
+    if (back) back.disabled = q < 1;
+  }
+
+  var BACK_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 5v6h6"></path><path d="M4.6 11a8 8 0 1 1 1.9 8.4"></path></svg>';
+
+  function mkBtn(cls, glyph, title, label) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "gx-btn " + cls;
+    var ic = document.createElement("span");
+    ic.className = "gx-ic";
+    if (glyph === "BACK") ic.innerHTML = BACK_SVG;
+    else ic.textContent = glyph;
+    b.appendChild(ic);
+    if (label) {
+      var lb = document.createElement("span");
+      lb.className = "gx-lb";
+      lb.textContent = label;
+      b.appendChild(lb);
     }
+    b.title = title;
+    b.setAttribute("aria-label", title);
+    return b;
   }
 
   function decorate() {
@@ -1340,7 +1394,9 @@ li.s.gx-dlv-on .gx-btns{display:none}
       var li = rows[i];
       if (!li.id || li.querySelector(".gx-dlv")) continue;
       var any = false;
-      for (var n = 0; n < NEW_KEYS.length; n++) if (has(li.id + "-" + NEW_KEYS[n])) { any = true; break; }
+      for (var v = 0; v < LIVE.length; v++) {
+        if (LIVE[v].k !== "m" && LIVE[v].k !== "f" && has(li.id + "-" + LIVE[v].k)) { any = true; break; }
+      }
       if (!any) continue;
 
       var wrap = document.createElement("div");
@@ -1348,22 +1404,17 @@ li.s.gx-dlv-on .gx-btns{display:none}
       wrap.setAttribute("role", "group");
       wrap.setAttribute("aria-label", "أصوات الجملة");
 
-      var all = document.createElement("button");
-      all.type = "button";
-      all.className = "gx-btn gx-dlv-all";
-      var aic = document.createElement("span");
-      aic.className = "gx-ic";
-      aic.textContent = "\u25B6\u25B6";
-      var alb = document.createElement("span");
-      alb.className = "gx-lb";
-      alb.textContent = "اسمع كل التسجيلات";
-      all.appendChild(aic);
-      all.appendChild(alb);
-      wrap.appendChild(all);
+      var tb = document.createElement("div");
+      tb.className = "gx-transport";
+      tb.appendChild(mkBtn("gx-tb gx-tb-play", "\u25B6", "اسمع كل الأصوات ورا بعض", "اسمع كل التسجيلات"));
+      tb.appendChild(mkBtn("gx-tb gx-tb-pause", "\u23F8", "وقّف مؤقت"));
+      tb.appendChild(mkBtn("gx-tb gx-tb-stop", "\u23F9", "وقف"));
+      tb.appendChild(mkBtn("gx-tb gx-tb-back", "BACK", "ارجع ٥ ثواني", "٥"));
+      wrap.appendChild(tb);
 
       var groups = {};
-      for (var v = 0; v < VOICES.length; v++) {
-        var g = VOICES[v].k.charAt(0) === "m" ? "men" : "women";
+      for (var v2 = 0; v2 < LIVE.length; v2++) {
+        var g = LIVE[v2].k.charAt(0) === "m" ? "men" : "women";
         if (!groups[g]) {
           groups[g] = document.createElement("div");
           groups[g].className = "gx-vrow";
@@ -1372,14 +1423,14 @@ li.s.gx-dlv-on .gx-btns{display:none}
         var b = document.createElement("button");
         b.type = "button";
         b.className = "gx-btn gx-voice-b";
-        b.setAttribute("data-voice", VOICES[v].k);
-        b.setAttribute("data-tip", VOICES[v].tip);
+        b.setAttribute("data-voice", LIVE[v2].k);
+        b.setAttribute("data-tip", "صوت " + LIVE[v2].label + (LIVE[v2].name ? " — " + LIVE[v2].name : "") + (LIVE[v2].ch ? "، " + LIVE[v2].ch : ""));
         var ic = document.createElement("span");
         ic.className = "gx-ic";
         ic.textContent = "\u25B6";
         var lb = document.createElement("span");
         lb.className = "gx-lb";
-        lb.textContent = VOICES[v].label;
+        lb.textContent = LIVE[v2].label;
         b.appendChild(ic);
         b.appendChild(lb);
         groups[g].appendChild(b);
@@ -1397,13 +1448,12 @@ li.s.gx-dlv-on .gx-btns{display:none}
     var l = document.querySelector(".gx-legend");
     if (!l || l.getAttribute("data-gxdlv") === "1") return;
     l.setAttribute("data-gxdlv", "1");
-    l.innerHTML = "<span><b>راجل ١</b> شارون</span>" +
-      "<span><b>راجل ٢</b> فينرير — نرفزة</span>" +
-      "<span><b>راجل ٣</b> ألنيلام — على مهله</span>" +
-      "<span><b>ست ١</b> ليدا</span>" +
-      "<span><b>ست ٢</b> أويدي — بسرعة</span>" +
-      "<span><b>ست ٣</b> فينديمياتريكس — على مهلها</span>" +
-      "<span>دوس على أي صوت تسمعه</span>";
+    var html = "";
+    for (var i = 0; i < LIVE.length; i++) {
+      html += "<span><b>" + LIVE[i].label + "</b> " + LIVE[i].name + (LIVE[i].ch ? " — " + LIVE[i].ch : "") + "</span>";
+    }
+    html += "<span>دوس على أي صوت تسمعه</span>";
+    l.innerHTML = html;
   }
 
   function hint() {
@@ -1415,11 +1465,11 @@ li.s.gx-dlv-on .gx-btns{display:none}
     var p = document.createElement("p");
     p.id = "gx-dlv-hint";
     p.className = "gx-dlv-hint";
-    p.textContent = "«اسمع كل التسجيلات» بيشغّل الست أصوات ورا بعض بفاصل ثانيتين.";
+    p.textContent = "«اسمع كل التسجيلات» بيشغّل الأصوات كلها ورا بعض بفاصل ثانيتين، وفيه وقف مؤقت ووقف وارجع ٥ ثواني.";
     if (sec && sec.contains(list)) sec.insertBefore(p, list); else list.parentNode.insertBefore(p, list);
   }
 
-  /* ---- play every voice of one row, back to back ---- */
+  /* ---------------- one player that walks every voice ---------------- */
   var run = null;
   var OA = window.Audio;
   if (OA) {
@@ -1428,10 +1478,17 @@ li.s.gx-dlv-on .gx-btns{display:none}
       if (run && run.awaiting) {
         run.awaiting = false;
         run.audio = a;
-        a.addEventListener("ended", function () { next(true); });
-        a.addEventListener("error", function () { next(false); });
+        run.key = run.pendingKey;
+        run.offset = run.pendingOffset || 0;
+        a.addEventListener("ended", function () { if (run && run.audio === a) next(true); });
+        a.addEventListener("error", function () { if (run && run.audio === a) next(false); });
         var arm = function () {
           if (!run || run.audio !== a) return;
+          if (run.offset > 0 && isFinite(a.duration) && a.duration > 0) {
+            try { a.currentTime = Math.min(run.offset, Math.max(0, a.duration - 0.15)); } catch (e) {}
+            run.offset = 0;
+          }
+          if (isFinite(a.duration) && a.duration > 0) run.durations[run.key] = a.duration;
           clearTimeout(run.watch);
           var d = a.duration;
           run.watch = setTimeout(function () {
@@ -1440,6 +1497,7 @@ li.s.gx-dlv-on .gx-btns{display:none}
         };
         a.addEventListener("loadedmetadata", arm);
         a.addEventListener("playing", arm);
+        if (run.paused) { try { a.pause(); } catch (e) {} }
         arm();
       }
       return a;
@@ -1447,22 +1505,9 @@ li.s.gx-dlv-on .gx-btns{display:none}
     window.Audio.prototype = OA.prototype;
   }
 
-  function gapMs() {
-    return typeof window.__gxDlvGap === "number" ? window.__gxDlvGap : 2000;
-  }
-
-  function labelAll(btn, txt) {
-    var lb = btn.querySelector(".gx-lb");
+  function label(btn, txt) {
+    var lb = btn && btn.querySelector(".gx-lb");
     if (lb) lb.textContent = txt;
-  }
-
-  function queueFor(row) {
-    var out = [];
-    for (var i = 0; i < VOICES.length; i++) {
-      var k = row + "-" + VOICES[i].k;
-      if (has(k)) out.push(k);
-    }
-    return out;
   }
 
   function stopRun() {
@@ -1471,14 +1516,13 @@ li.s.gx-dlv-on .gx-btns{display:none}
     clearTimeout(run.watch);
     if (run.audio) { try { run.audio.pause(); } catch (e) {} }
     run.awaiting = false;
-    if (run.btn) {
-      run.btn.classList.remove("run");
-      labelAll(run.btn, "اسمع كل التسجيلات");
-    }
     var rowEl = document.getElementById(run.row);
     if (rowEl) {
+      label(rowEl.querySelector(".gx-tb-play"), "اسمع كل التسجيلات");
       var nows = rowEl.querySelectorAll(".gx-voice-b.now");
       for (var i = 0; i < nows.length; i++) nows[i].classList.remove("now");
+      var pb = rowEl.querySelector(".gx-tb-play");
+      if (pb) pb.classList.remove("run");
     }
     var r = run;
     run = null;
@@ -1486,21 +1530,23 @@ li.s.gx-dlv-on .gx-btns{display:none}
   }
 
   function next(played) {
-    if (!run) return;
-    var delay = played ? gapMs() : 120;
+    if (!run || run.paused) return;
+    var delay = played ? GAP : 120;
+    run.inGap = true;
     run.timer = setTimeout(function () {
-      if (!run) return;
+      run.inGap = false;
+      if (!run || run.paused) return;
       if (run.i >= run.queue.length) { stopRun(); return; }
-      fire(run.queue[run.i]);
+      fire(run.queue[run.i], 0);
     }, delay);
   }
 
-  function fire(key) {
+  function fire(key, offset) {
     if (!run) return;
     var li = document.getElementById(run.row);
     if (!li) { stopRun(); return; }
     run.i++;
-    labelAll(run.btn, "اسمع كل التسجيلات · " + run.i + "/" + run.queue.length);
+    label(run.btn, "اسمع كل التسجيلات · " + run.i + "/" + run.queue.length);
     var voice = key.slice(key.lastIndexOf("-") + 1);
     var pills = li.querySelectorAll(".gx-voice-b");
     for (var i = 0; i < pills.length; i++) {
@@ -1516,39 +1562,104 @@ li.s.gx-dlv-on .gx-btns{display:none}
     if (run.ghost && run.ghost.parentNode) run.ghost.parentNode.removeChild(run.ghost);
     run.ghost = ghost;
     run.awaiting = true;
+    run.pendingKey = key;
+    run.pendingOffset = offset || 0;
     ghost.click();
     setTimeout(function () {
       if (run && run.awaiting) { run.awaiting = false; next(false); }
     }, 1500);
   }
 
-  function playAll(li, btn) {
-    if (run && run.row === li.id) { stopRun(); return; }
+  function start(row, btn) {
+    var li = document.getElementById(row);
+    if (!li) return;
+    var q = queueFor(row);
+    if (!q.length) return;
     stopRun();
-    var q = queueFor(li.id);
-    if (q.length < 2) return;
-    run = { row: li.id, queue: q, i: 0, btn: btn, timer: 0, watch: 0, audio: null, awaiting: false, ghost: null };
-    btn.classList.add("run");
-    fire(q[0]);
+    run = {
+      row: row, queue: q, i: 0, btn: btn, timer: 0, watch: 0,
+      audio: null, awaiting: false, ghost: null, paused: false, inGap: false,
+      durations: {}, key: null, offset: 0, pendingKey: null, pendingOffset: 0
+    };
+    if (btn) btn.classList.add("run");
+    fire(q[0], 0);
+  }
+
+  function pause() {
+    if (!run || run.paused) return;
+    run.paused = true;
+    clearTimeout(run.timer);
+    clearTimeout(run.watch);
+    if (run.audio) { try { run.audio.pause(); } catch (e) {} }
+    var li = document.getElementById(run.row);
+    var pb = li && li.querySelector(".gx-tb-pause");
+    if (pb) pb.classList.add("active");
+  }
+
+  function resume() {
+    if (!run || !run.paused) return;
+    run.paused = false;
+    var li = document.getElementById(run.row);
+    var pb = li && li.querySelector(".gx-tb-pause");
+    if (pb) pb.classList.remove("active");
+    if (run.audio && !run.audio.ended && run.audio.currentTime > 0) {
+      try { run.audio.play(); } catch (e) {}
+      return;
+    }
+    if (run.inGap || run.i >= run.queue.length) {
+      run.inGap = false;
+      if (run.i >= run.queue.length) { stopRun(); return; }
+      fire(run.queue[run.i], 0);
+      return;
+    }
+    if (run.audio) { try { run.audio.play(); } catch (e) {} }
+  }
+
+  function back5() {
+    if (!run || !run.audio) return;
+    var a = run.audio;
+    var p = a.currentTime || 0;
+    if (p >= 5) { try { a.currentTime = p - 5; } catch (e) {} return; }
+    var need = 5 - p;
+    var cur = run.i - 1;
+    if (cur <= 0) { try { a.currentTime = 0; } catch (e) {} return; }
+    var prevKey = run.queue[cur - 1];
+    var prevDur = run.durations[prevKey] || 0;
+    clearTimeout(run.timer);
+    clearTimeout(run.watch);
+    try { a.pause(); } catch (e) {}
+    var at = prevDur > 0 ? Math.max(0, prevDur - need) : 0;
+    run.i = cur - 1;
+    fire(prevKey, at);
   }
 
   document.addEventListener("click", function (ev) {
     var t = ev.target;
     if (!t || !t.closest) return;
-    var btn = t.closest(".gx-dlv-all");
+    var btn = t.closest(".gx-tb");
     if (!btn) return;
     var li = btn.closest("li.s");
     if (!li || !li.id) return;
     ev.preventDefault();
     ev.stopPropagation();
-    playAll(li, btn);
+    if (btn.classList.contains("gx-tb-play")) {
+      if (run && run.row === li.id && run.paused) resume();
+      else if (run && run.row === li.id) { /* already walking */ }
+      else start(li.id, btn);
+    } else if (btn.classList.contains("gx-tb-pause")) {
+      if (run && run.row === li.id) pause();
+    } else if (btn.classList.contains("gx-tb-stop")) {
+      if (run && run.row === li.id) stopRun();
+    } else if (btn.classList.contains("gx-tb-back")) {
+      if (run && run.row === li.id) back5();
+    }
   }, true);
 
   function onPress(ev) {
     var t = ev.target;
     if (!t || !t.closest) return;
     if (!run) return;
-    if (t.closest(".gx-dlv-all")) return;
+    if (t.closest(".gx-tb")) return;
     if (t.closest(".gx-btn") || t.closest(".gx-play")) stopRun();
   }
   document.addEventListener("pointerdown", onPress, true);

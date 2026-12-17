@@ -71,6 +71,10 @@ self.addEventListener('fetch', function (e) {
 
   if (u.pathname.indexOf('/a/') < 0) return;
 
+  // A range request is a seek. Serving it from a cached full body makes the
+  // player jump back to the start, so let the network answer those.
+  if (req.headers.get('range')) return;
+
   e.respondWith(
     caches.open(CACHE).then(function (cache) {
       return cache.match(req, { ignoreSearch: true }).then(function (hit) {
