@@ -10,6 +10,16 @@ self.addEventListener('activate', function (e) {
         return k === CACHE ? null : caches.delete(k);
       }));
     }).then(function () { return self.clients.claim(); })
+      .then(function () {
+        // Nudge any open page onto the new build, so a visitor who kept the old
+        // page open does not have to reload by hand. Best effort: not every
+        // browser lets a worker navigate its clients.
+        return self.clients.matchAll({ type: 'window' }).then(function (list) {
+          list.forEach(function (c) {
+            try { c.navigate(c.url); } catch (e) {}
+          });
+        });
+      })
   );
 });
 
