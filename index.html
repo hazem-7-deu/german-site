@@ -1256,6 +1256,7 @@ Y();})();
 
 
 
+
 <!-- gx-dlv:start -->
 <style id="gx-dlv-css">.gx-dlv{display:flex;flex-wrap:wrap;gap:6px;padding:1px 2px 11px;direction:rtl}
 .gx-dlv .gx-vrow{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%}
@@ -1278,6 +1279,7 @@ li.s.gx-dlv-on .gx-btns{display:none}
 (function () {
   if (window.__gxDlv) return;
   window.__gxDlv = 1;
+  try { document.documentElement.setAttribute("data-gxdlv", "6v2"); } catch (e) {}
 
   var VOICES = [
     { k: "m", label: "راجل ١", tip: "صوت راجل — شارون" },
