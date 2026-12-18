@@ -1264,6 +1264,7 @@ Y();})();
 
 
 
+
 <!-- gx-dlv:start -->
 <style id="gx-dlv-css">.gx-dlv{display:flex;flex-wrap:wrap;gap:6px;padding:1px 2px 11px;direction:rtl}
 .gx-dlv .gx-vrow{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%}
@@ -1290,6 +1291,12 @@ li.s.gx-dlv-on .gx-btns{display:none}
 (function () {
   if (window.__gxDlv) return;
   window.__gxDlv = 1;
+
+  /* The multi-voice row is built only when this is true. He asked for the
+     original card back (two voices, two play buttons), so it is off; the clips
+     and all the row code stay in place, and turning it on again is this one
+     line plus a deploy. The search fix below runs either way. */
+  var VOICES_ON = false;
   try { document.documentElement.setAttribute("data-gxdlv", "8v1"); } catch (e) {}
 
   var VOICES = [
@@ -1391,6 +1398,7 @@ li.s.gx-dlv-on .gx-btns{display:none}
 
   function decorate() {
     ensureKeys();
+    if (!VOICES_ON) return;
     var touched = 0;
     var rows = document.querySelectorAll("li.s");
     for (var i = 0; i < rows.length; i++) {
